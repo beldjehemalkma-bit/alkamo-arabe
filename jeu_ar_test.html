@@ -807,6 +807,7 @@ body:has(#s-home.active) .bouclier-corner { display:none; }
 .chat-btn{font-size:.95rem;font-weight:800;padding:11px 8px;}
 .chg-lbl{font-size:.85rem;}
 .chg-info{font-size:.92rem;}
+.chg-info.chg-alert{font-weight:900;font-size:1.05rem;color:#ffd54a;line-height:1.5;}
 .word-lbl{font-size:.8rem;}
 .gtile .tv{font-size:.82rem;}
 </style>
@@ -3711,6 +3712,14 @@ function renderWord() {
   evalEl.style.color = ev.valid ? 'var(--green)' : (ev.score === 0 ? 'var(--red)' : 'var(--gold-light)');
 }
 
+function afficherAvisPasse(msg) {
+  // Affiche l'avis dans la zone d'instruction (au-dessus du bouton), en gras, quelques secondes
+  window._avisActif = true; window._avisTxt = msg;
+  clearTimeout(window._avisTimer);
+  window._avisTimer = setTimeout(function () { window._avisActif = false; updateChangeUI(); }, 6000);
+  updateChangeUI();
+}
+
 function updateChangeUI() {
   const box = document.getElementById('chg-box');
   const lbl = document.getElementById('chg-lbl');
@@ -3734,6 +3743,8 @@ function updateChangeUI() {
     btn.textContent = 'تفعيل التغيير';
     btn.className = 'btn btn-sm btn-red';
   }
+  if (window._avisActif && !G.changeMode) { info.textContent = window._avisTxt; info.classList.add('chg-alert'); }
+  else info.classList.remove('chg-alert');
 }
 
 // ═══════════════════════════════════════════
@@ -4384,7 +4395,7 @@ function passerTour() {
       if (_tousPasse) {
         // Tout le monde a passé : le thème n'est pas gardé, un autre sera tiré pour le joueur suivant
         G.themePasses = 0;
-        log(_msgTous, 'inf'); showFloat(_msgTous);
+        log(_msgTous, 'inf'); showFloat(_msgTous); afficherAvisPasse(_msgTous);
         window.passerAuTourSuivant(window._codePartie, window._idAdverse, G.round + 1, null, null, 0, true);
       } else {
         // Le thème reste le même : le joueur suivant décide de le jouer ou de le changer
@@ -4402,7 +4413,7 @@ function passerTour() {
   }
   if (_tousPasse && G.curCase && !(G.playedCaseIds && CASES.filter(x => !G.playedCaseIds.has(x.id)).length <= 1)) {
     // Tout le monde a passé : on remet le thème dans la pile et on en tire un autre
-    log(_msgTous, 'inf'); showFloat(_msgTous);
+    log(_msgTous, 'inf'); showFloat(_msgTous); afficherAvisPasse(_msgTous);
     G.caseBag.unshift(G.curCase);
     drawCase(false);
     nextTurn();
@@ -4474,7 +4485,7 @@ function confirmerChange() {
     if (_tousPasse2) {
       G.themePasses = 0;
       window._themeGardeId = null; window._themeAutoEnvoi = true;
-      log(_msgTous2, 'inf'); showFloat(_msgTous2);
+      log(_msgTous2, 'inf'); showFloat(_msgTous2); afficherAvisPasse(_msgTous2);
     } else {
       // En ligne : le thème reste le même pour le joueur suivant
       window._themeGardeId = _garderThemeEnLigne();
@@ -4484,7 +4495,7 @@ function confirmerChange() {
     return;
   }
   if (_tousPasse2 && G.curCase && !(G.playedCaseIds && CASES.filter(x => !G.playedCaseIds.has(x.id)).length <= 1)) {
-    log(_msgTous2, 'inf'); showFloat(_msgTous2);
+    log(_msgTous2, 'inf'); showFloat(_msgTous2); afficherAvisPasse(_msgTous2);
     G.caseBag.unshift(G.curCase);
     drawCase(false);
     nextTurn();
@@ -5850,7 +5861,7 @@ function syncTour(tour, joueurs, scores) {
       drawCase(true);
       if (tour.themeAuto) {
         const _m = '🔄 تخطّى الجميع أدوارهم : موضوع جديد';
-        log(_m, 'inf'); showFloat(_m);
+        log(_m, 'inf'); showFloat(_m); afficherAvisPasse(_m);
       }
     }
     if (G.curCase && window.publierTheme && window._codePartie) {
