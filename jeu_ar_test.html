@@ -807,7 +807,9 @@ body:has(#s-home.active) .bouclier-corner { display:none; }
 .chat-btn{font-size:.95rem;font-weight:800;padding:11px 8px;}
 .chg-lbl{font-size:.85rem;}
 .chg-info{font-size:.92rem;}
-.chg-info.chg-alert{font-weight:900;font-size:1.05rem;color:#ffd54a;line-height:1.5;}
+.chg-info.chg-alert{font-weight:900;font-size:1.35rem;color:#ffd54a;line-height:1.6;text-align:center;padding:6px 4px;animation:avisBlink 1s ease-in-out infinite;}
+@keyframes avisBlink{0%,100%{opacity:1;}50%{opacity:.25;}}
+@media (prefers-reduced-motion:reduce){.chg-info.chg-alert{animation:none;}}
 .word-lbl{font-size:.8rem;}
 .gtile .tv{font-size:.82rem;}
 </style>
@@ -3716,7 +3718,7 @@ function afficherAvisPasse(msg) {
   // Affiche l'avis dans la zone d'instruction (au-dessus du bouton), en gras, quelques secondes
   window._avisActif = true; window._avisTxt = msg;
   clearTimeout(window._avisTimer);
-  window._avisTimer = setTimeout(function () { window._avisActif = false; updateChangeUI(); }, 6000);
+  window._avisTimer = setTimeout(function () { window._avisActif = false; updateChangeUI(); }, 10000);
   updateChangeUI();
 }
 
