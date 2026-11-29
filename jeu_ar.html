@@ -8,10 +8,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ALKAMO — Le Jeu des Mots</title>
 <script>
+(function(){try{if(new URLSearchParams(location.search).get('ecran')==='maquette'){document.documentElement.classList.add('maquette-direct');setTimeout(function(){document.documentElement.classList.remove('maquette-direct')},4000);}}catch(e){}})();
 (function(){try{var p=new URLSearchParams(location.search),r=p.get('role');if((r==='createur'||r==='invite')&&(p.get('code')||'').length>=4){document.documentElement.classList.add('accueil-direct');setTimeout(function(){document.documentElement.classList.remove('accueil-direct')},90000);}}catch(e){}})();
 </script>
 <style>
 html.accueil-direct body>*{visibility:hidden!important}
+html.maquette-direct{background:#0D0B1E}
+html.maquette-direct body>*{visibility:hidden!important}
 html.accueil-direct::before{content:"جارٍ الاتصال بالمباراة…";position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#0D0B1E;color:#FAD060;font:600 1.2rem 'Segoe UI',Tajawal,Arial,sans-serif;visibility:visible}
 </style>
 <style>
@@ -905,7 +908,7 @@ button.gtile{font-family:inherit;padding:0;appearance:none;-webkit-appearance:no
       </div>
     </div>
     <button class="maq-btn-ok" id="maq-btn-jouer" onclick="validerMaquette()" style="display:none">✅ العب بهذا اللوح ←</button>
-    <button class="btn btn-out" style="width:100%;margin-top:8px" onclick="go('home')">→ رجوع</button>
+    <button class="btn btn-out" style="width:100%;margin-top:8px" onclick="retourEtape('maquette')">→ رجوع</button>
   </div>
 </div>
 
@@ -947,7 +950,7 @@ button.gtile{font-family:inherit;padding:0;appearance:none;-webkit-appearance:no
       </div>
     </div>
     <div class="row">
-      <button class="btn btn-out" onclick="go('home')">→ رجوع</button>
+      <button class="btn btn-out" onclick="retourEtape('reglages')">→ رجوع</button>
       <button class="btn btn-p" style="flex:1" onclick="startGame()">ابدأ ✦</button>
     </div>
   </div>
@@ -1096,7 +1099,7 @@ button.gtile{font-family:inherit;padding:0;appearance:none;-webkit-appearance:no
     <div class="end-scores" id="end-sc"></div>
     <div class="end-btns" style="flex-direction:column;gap:10px;margin-top:8px">
       <button class="btn btn-p" style="width:100%;padding:14px;font-size:1rem" onclick="stopBgMusic();window.location.reload()">🎲 إعادة اللعب</button>
-      <button class="btn btn-out" style="width:100%" onclick="stopBgMusic();window.location.href=window.location.pathname">🏠 العودة إلى الصفحة الرئيسية</button>
+      <button class="btn btn-out" style="width:100%" onclick="stopBgMusic();retourAccueilFin()">🏠 العودة إلى الصفحة الرئيسية</button>
     </div>
   </div>
 </div>
@@ -2190,6 +2193,19 @@ let _bgNodes = null; // nœuds musique de fond
 let _bgGain = null;
 let _musicOn = true;
 let _tutoRetourVers = 'home';
+// Arrivée depuis la page d'accroche (adresse jeu_ar.html?ecran=maquette) : les « Retour » y ramènent
+var _URL_ACCROCHE = 'index.html';
+function _depuisAccroche() {
+  try { return new URLSearchParams(window.location.search).get('ecran') === 'maquette'; } catch (e) { return false; }
+}
+function retourEtape(depuisEcran) {
+  if (!_depuisAccroche()) { go('home'); return; }
+  if (depuisEcran === 'maquette') { try { stopBgMusic(); } catch (e) {} window.location.href = _URL_ACCROCHE; }
+  else go('maquette');
+}
+function retourAccueilFin() {
+  window.location.href = _depuisAccroche() ? _URL_ACCROCHE : window.location.pathname;
+}
 
 function getAC() {
   if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -4740,6 +4756,7 @@ document.addEventListener('DOMContentLoaded', function() {
     go('maquette');
     if (typeof renderMaquetteTabs === 'function') renderMaquetteTabs();
     if (typeof renderMaqGrille === 'function') renderMaqGrille(_maqActive);
+    document.documentElement.classList.remove('maquette-direct');
   }
   setupDropZone();
   setupChevaletDropZone();
@@ -5147,6 +5164,7 @@ document.addEventListener('DOMContentLoaded', function() {
     go('maquette');
     if (typeof renderMaquetteTabs === 'function') renderMaquetteTabs();
     if (typeof renderMaqGrille === 'function') renderMaqGrille(_maqActive);
+    document.documentElement.classList.remove('maquette-direct');
   }
   var inp = document.getElementById('dico-search-univ');
   if (inp) inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') dicoUnivVerifier(); });

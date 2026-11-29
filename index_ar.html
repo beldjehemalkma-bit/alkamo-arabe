@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* Appli installee : passer d'abord par la page d'accroche (index.html) */
+(function(){try{
+  var app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||String(document.referrer).indexOf('android-app://')===0;
+  var vu=false; try{vu=sessionStorage.getItem('alk_accroche')==='1';}catch(e){}
+  if(!vu&&/[?&](depuis|jouer)=/.test(location.search)) vu=true;
+  if(app&&!vu){location.replace('index.html');}
+}catch(e){}})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.json">
@@ -1120,6 +1129,19 @@ function switchTab(tab) {
   document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
   document.getElementById('auth-msg').textContent = '';
 }
+</script>
+
+<script>
+// Arrivée depuis la page d'accroche (« اللعب عبر الإنترنت ») : ouvre la connexion, ou va au salon si déjà connecté
+(function(){
+  try {
+    if (new URLSearchParams(location.search).get('jouer') === 'ligne') {
+      window.addEventListener('load', function(){
+        setTimeout(function(){ checkAuth({ preventDefault: function(){} }); }, 900);
+      });
+    }
+  } catch (e) {}
+})();
 </script>
 
 <!-- Firebase Lobby -->
