@@ -169,5 +169,16 @@ function show(k){
   });
 })();
 </script>
+<script>
+/* على الحاسوب : النصوص تتكيّف (هاتف -> حاسوب) */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod|Android/i.test(ua)) return;
+  document.title='ثبّت ALKAMO على حاسوبك';
+  var h=document.querySelector('h1'); if(h) h.textContent='ثبّت ALKAMO على حاسوبك';
+  var ok=document.getElementById('inst-ok'); if(ok) ok.textContent='✅ التطبيق مثبّت على حاسوبك';
+  var b=document.getElementById('do-inst'); if(b) b.textContent='💻 ثبّت الآن';
+})();
+</script>
 </body>
 </html>
