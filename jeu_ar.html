@@ -4526,7 +4526,7 @@ function _garderThemeEnLigne() {
 // ═══════════════════════════════════════════
 function nextTurn() {
   if (_tempsEcoule) { endGame(); return; }
-  if (!_modeEnLigne && G.playedCaseIds && G.lastPlateFails >= G.players.length) { log('🚫 لم يستطع أي لاعب لعب اللوحة الأخيرة — اللعبة مسدودة، انتهت الجولة', 'bad'); endGame(); return; }
+  if (!_modeEnLigne && G.playedCaseIds && G.lastPlateFails >= G.players.length * 3) { log('🚫 لم يستطع أي لاعب لعب اللوحة الأخيرة بعد ثلاث دورات حول الطاولة — اللعبة مسدودة، انتهت الجولة', 'bad'); endGame(); return; }
   G.word = []; G.changeSel = []; G.changeMode = false; G.insertPos = 0;
   G.themeChanged = false;
   setBgUrgent(false);
